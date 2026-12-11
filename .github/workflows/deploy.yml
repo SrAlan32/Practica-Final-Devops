@@ -48,7 +48,9 @@ jobs:
         run: python -m pytest -v
   
   deploy:
-    needs: build-and-push test
+    needs: 
+        - build-and-push
+        - test
     runs-on: ubuntu-latest
     steps:
       - name: Desplegar en Render
