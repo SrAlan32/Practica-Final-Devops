@@ -6,6 +6,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar pruebas unitarias
+        run: python -m pytest -v
   build-and-push:
     runs-on: ubuntu-latest
     steps:
@@ -27,30 +43,15 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/hola-mundo-web:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/hola-mundo-web:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/practica-final-devops:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/practica-final-devops:${{ github.sha }}
   
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Instalar dependencias
-        run: pip install -r requirements.txt
-
-      - name: Ejecutar pruebas unitarias
-        run: python -m pytest -v
   
   deploy:
     needs: 
-        - build-and-push
         - test
+        - build-and-push
     runs-on: ubuntu-latest
     steps:
       - name: Desplegar en Render
